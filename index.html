@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eFootyLab | AREFIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:#f5f7ff;font-family:Arial,sans-serif}
+header{padding:22px 15px;text-align:center;background:#101a30;border-bottom:1px solid #26395e}
+.logo{font-size:30px;font-weight:900;color:#65aaff}
+.logo span{color:#a78bfa}
+header p{font-size:13px;color:#aab9d1}
+main{max-width:950px;margin:auto;padding:18px 14px}
+h2{font-size:20px}
+.search{display:flex;gap:8px;margin:18px 0}
+input{min-width:0;flex:1;padding:14px;border:1px solid #38527e;border-radius:10px;background:#111c31;color:white;font-size:15px}
+button{padding:13px 17px;border:0;border-radius:10px;background:#367df5;color:white;font-weight:bold;cursor:pointer}
+.section{margin-top:28px}
+.section-title{display:flex;justify-content:space-between;align-items:center}
+.section-title small{color:#91a6c7}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{overflow:hidden;border:1px solid #38527e;border-radius:13px;background:#111c31;cursor:pointer}
+.card-art{height:165px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;background:linear-gradient(145deg,#243f70,#10172b);overflow:hidden}
+.card-art:before{content:"";position:absolute;width:125px;height:125px;border:2px solid #a5c9ff;border-radius:50%;opacity:.25}
+.card-art .player{font-size:35px;font-weight:900;color:#dbeaff;text-shadow:0 3px 15px #000;z-index:1}
+.card-art .category{position:absolute;top:9px;left:8px;font-size:10px;background:#172c50;padding:5px 7px;border-radius:5px;color:#a8ccff}
+.card-art .rating{position:absolute;top:9px;right:9px;font-size:20px;font-weight:bold;color:#ffe18b}
+.card-info{padding:11px}
+.card-info h3{font-size:14px;margin:3px 0 7px}
+.card-info p{font-size:11px;color:#aab9d1;margin:0}
+#results{display:none}
+#details{display:none;margin-top:25px;padding:17px;background:#111c31;border:1px solid #45618f;border-radius:14px}
+#details h2{color:#83b7ff}
+.detail-art{height:190px;border-radius:12px;background:linear-gradient(145deg,#294b82,#10172b);display:flex;justify-content:center;align-items:center;font-size:42px;font-weight:bold;color:#dceaff;margin-bottom:15px}
+.build{padding:13px;background:#192844;border-radius:10px;line-height:1.8}
+.muted{font-size:12px;color:#aab9d1;line-height:1.7}
+footer{margin-top:45px;padding:30px 18px;text-align:center;background:#101a30;color:#b7c5dd;font-size:13px;line-height:1.9}
+footer strong{color:#78aaff}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">eFooty<span>Lab</span></div>
+ <p>Find Your Best Player Training</p>
+</header>
+
+<main>
+
+<h2>আপনার খেলোয়াড় খুঁজুন</h2>
+<div class="search">
+ <input id="search" placeholder="খেলোয়াড়ের নাম লিখুন...">
+ <button onclick="searchPlayer()">খুঁজুন</button>
+</div>
+
+<div id="home">
+ <div class="section-title">
+  <h2>Popular Players</h2>
+  <small>Demo Collection</small>
+ </div>
+ <div class="cards" id="popular"></div>
+</div>
+
+<div id="results">
+ <div class="section-title">
+  <h2>Search Results</h2>
+  <small id="count"></small>
+ </div>
+ <div id="resultGroups"></div>
+ <button onclick="showHome()" style="margin-top:20px">← হোমে ফিরে যান</button>
+</div>
+
+<div id="details"></div>
+
+<p class="muted" id="notice">
+এটি প্রাথমিক Demo। দেখানো Player ও Training তথ্য নমুনা; সম্পূর্ণ আসল Card Database এখনো যুক্ত হয়নি।
+</p>
+</main>
+
+<footer>
+ <h2>eFootyLab সম্পর্কে</h2>
+ eFootyLab তৈরি করা হয়েছে eFootball প্রেমীদের জন্য।<br>
+ Player-এর Card অনুযায়ী উপযুক্ত Training খুঁজে পেতে এই উদ্যোগ।<br><br>
+ <strong>AREFIN · Founder & Creator of eFootyLab</strong><br>
+ © 2026 eFootyLab
+</footer>
+
+<script>
+const players=[
+{name:"Lionel Messi",type:"BIG TIME",version:"Argentina",position:"SS / CF",rating:"103",build:"Shooting, Dribbling ও Dexterity"},
+{name:"Lionel Messi",type:"EPIC",version:"Barcelona",position:"RWF / SS",rating:"101",build:"Dribbling, Passing ও Dexterity"},
+{name:"Lionel Messi",type:"SHOW TIME",version:"Inter Miami",position:"CF / SS",rating:"102",build:"Shooting ও Acceleration"},
+{name:"Lionel Messi",type:"POTW",version:"Weekly Card",position:"SS / AMF",rating:"99",build:"Passing ও Ball Control"},
+{name:"Cristiano Ronaldo",type:"EPIC",version:"Portugal",position:"CF",rating:"101",build:"Shooting ও Heading"},
+{name:"Cristiano Ronaldo",type:"BIG TIME",version:"Manchester United",position:"CF / LWF",rating:"102",build:"Shooting ও Speed"},
+{name:"Kylian Mbappe",type:"SHOW TIME",version:"France",position:"CF / LWF",rating:"102",build:"Speed ও Shooting"},
+{name:"Kylian Mbappe",type:"POTW",version:"Weekly Card",position:"CF",rating:"99",build:"Speed ও Finishing"},
+{name:"Neymar Jr",type:"EPIC",version:"Brazil",position:"LWF / SS",rating:"101",build:"Dribbling ও Passing"},
+{name:"Erling Haaland",type:"POTW",version:"Weekly Card",position:"CF",rating:"99",build:"Shooting ও Physical"},
+{name:"Jude Bellingham",type:"EPIC",version:"Real Madrid",position:"AMF / CMF",rating:"100",build:"Passing ও Dribbling"},
+{name:"Vinicius Jr",type:"SHOW TIME",version:"Real Madrid",position:"LWF",rating:"101",build:"Speed ও Dribbling"}
+];
+
+function cardHTML(p,index){
+const initials=p.name.split(" ").map(x=>x[0]).join("").slice(0,3);
+return `<div class="card" onclick="showCard(${index})">
+<div class="card-art">
+<span class="category">${p.type}</span>
+<span class="rating">${p.rating}</span>
+<span class="player">${initials}</span>
+</div>
+<div class="card-info">
+<h3>${p.name}</h3>
+<p>${p.version} · ${p.position}</p>
+</div>
+</div>`;
+}
+
+function renderHome(){
+document.getElementById("popular").innerHTML=players.map((p,i)=>cardHTML(p,i)).join("");
+}
+
+function searchPlayer(){
+const q=document.getElementById("search").value.trim().toLowerCase();
+if(!q){alert("খেলোয়াড়ের নাম লিখুন");return}
+const found=players.map((p,i)=>({...p,index:i})).filter(p=>p.name.toLowerCase().includes(q));
+document.getElementById("home").style.display="none";
+document.getElementById("results").style.display="block";
+document.getElementById("details").style.display="none";
+document.getElementById("notice").style.display="none";
+document.getElementById("count").textContent=found.length+"টি Demo Card";
+const groups=document.getElementById("resultGroups");
+groups.innerHTML="";
+const types=[...new Set(found.map(p=>p.type))];
+if(!found.length){
+groups.innerHTML="<p class='muted'>এই Demo তালিকায় Player পাওয়া যায়নি।</p>";
+return;
+}
+types.forEach(type=>{
+const section=document.createElement("section");
+section.className="section";
+const title=document.createElement("h2");
+title.textContent=type;
+const grid=document.createElement("div");
+grid.className="cards";
+found.filter(p=>p.type===type).forEach(p=>{
+grid.innerHTML+=cardHTML(p,p.index);
+});
+section.append(title,grid);
+groups.appendChild(section);
+});
+}
+
+function showCard(index){
+const p=players[index];
+const d=document.getElementById("details");
+d.style.display="block";
+d.innerHTML=`
+<div class="detail-art">${p.name.split(" ").map(x=>x[0]).join("")}</div>
+<h2>${p.name}</h2>
+<p>${p.type} · ${p.version}</p>
+<p>Rating: ${p.rating}</p>
+<p>Position: ${p.position}</p>
+<h3>Custom Training Build</h3>
+<div class="build">${p.build}</div>
+<p class="muted">এটি নমুনা Training তথ্য। আসল Card অনুযায়ী যাচাই করা Training Build পরে যুক্ত হবে।</p>`;
+d.scrollIntoView({behavior:"smooth"});
+}
+
+function showHome(){
+document.getElementById("home").style.display="block";
+document.getElementById("results").style.display="none";
+document.getElementById("details").style.display="none";
+document.getElementById("notice").style.display="block";
+document.getElementById("search").value="";
+}
+
+document.getElementById("search").addEventListener("keydown",e=>{
+if(e.key==="Enter")searchPlayer();
+});
+renderHome();
+</script>
+</body>
+</html>
